@@ -34,12 +34,33 @@ svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .box{background:var(--card);border-radius:12px;padding:10px;margin:6px 0}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>span{flex:1;min-width:120px}
 .row button{padding:7px 10px}.cur{outline:2px solid var(--ac2)}
+button{box-shadow:0 3px 0 #0004}
+#menu h1{background:linear-gradient(90deg,#f2b84b,#e0475b);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:46px}
+.tab{background:radial-gradient(circle at 50% 40%,#23895d,#0d4630);box-shadow:0 0 0 7px #7a4a1e,0 0 0 12px #3b210b,0 20px 50px #000b,inset 0 0 50px #0009}
+.h{box-shadow:0 2px 4px #0006}.sl{box-shadow:inset -6px 0 0 #0003,inset 0 -3px 0 #0002,0 2px 4px #0005}
+.lb .nm{background:#000b;border:2px solid var(--c);padding:2px 8px;border-radius:99px}
+.lb.win .nm{animation:pl .9s infinite alternate}@keyframes pl{to{box-shadow:0 0 16px var(--ac2)}}
+#tb{height:6px;width:min(76vw,60vh);margin:-28px auto 20px;background:#fff2;border-radius:3px;overflow:hidden}
+#tb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.stat{display:flex;gap:10px}.stat>div{flex:1;background:var(--card);border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:30px;color:var(--ac2)}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+#chBtn{position:fixed;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;font-size:24px;z-index:8;display:none;box-shadow:0 6px 20px #0008}
+#game.on #chBtn{display:block}
+#chB{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#c00;font-size:12px;display:none;align-items:center;justify-content:center}
+#chat{position:fixed;right:0;bottom:0;width:min(400px,100vw);height:min(62vh,480px);background:var(--card);border-radius:16px 16px 0 0;z-index:10;display:none;flex-direction:column;box-shadow:0 -6px 30px #000a;text-align:left}
+#chat.on{display:flex}
+.chlog{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#alog{height:220px;flex:none;background:#1a1128;border-radius:8px;margin:6px 0}
+.m{background:#32224a;border-radius:12px 12px 12px 3px;padding:6px 10px;max-width:85%;align-self:flex-start;display:flex;flex-direction:column;word-break:break-word}
+.m.me{align-self:flex-end;background:#5b2f4f;border-radius:12px 12px 3px 12px}.m.adm{border:1px solid var(--ac2)}
+.m b{font-size:12px}.m small{opacity:.5;font-size:10px;align-self:flex-end}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 
 <div id="warn"></div><div id="toast"></div>
 
 <section class="scr on" id="menu">
- <h1>Masa Oyunu</h1><p>Kim kime oy verir?</p>
+ <div style="font-size:64px">👻</div><h1>Masa Oyunu</h1><p>Kim kime oy verir?</p>
  <button data-m="create">Oda Kur</button>
  <button data-m="join">Odaya Katıl</button>
  <button class="s" id="admBtn">Yönetici Paneli</button>
@@ -59,14 +80,17 @@ svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </section>
 
 <section class="scr" id="game" style="justify-content:flex-start;max-width:700px">
- <div id="tbl"></div>
+ <div id="tbl"></div><div id="tb"><i></i></div>
  <div id="gctl"></div>
+ <button id="chBtn">💬<b id="chB"></b></button>
+ <div id="chat"><div class="row" style="padding:8px 12px"><b style="flex:1">💬 Sohbet</b><button class="s" id="chX">✕</button></div><div class="chlog" id="chLog"></div><div class="row" style="padding:8px"><input id="ci" maxlength="200" placeholder="Mesaj yaz..." style="flex:1"><button id="cs">Gönder</button></div></div>
 </section>
 
 <section class="scr" id="adm">
  <div class="row"><h2 style="flex:1">Yönetici Paneli</h2><button class="s" data-a="exit">Çıkış</button></div>
  <div id="adet"></div>
  <div id="aform" style="display:none">
+  <div class="box"><b>💬 Oda sohbeti (canlı)</b><div class="chlog" id="alog"></div><div class="row"><input id="ai" maxlength="200" placeholder="Yönetici olarak yaz" style="flex:1"><button data-a="say">Gönder</button></div></div>
   <div class="box"><b>Sesler (tüm odaya)</b><div class="row" id="snds" style="margin-top:6px"></div></div>
   <div class="box"><b>Duyuru gönder</b><div class="row" style="margin-top:6px"><input id="mt" placeholder="Mesaj" style="flex:1"><button data-a="msg">Gönder</button></div></div>
   <div class="box"><b>Yazı ekle / düzenle</b>
@@ -98,7 +122,7 @@ if(CFG.apiKey==='BURAYA'){alert('Önce index.html içindeki Firebase ayarını (
 else firebase.initializeApp(CFG);
 const db=CFG.apiKey==='BURAYA'?null:firebase.database(),TS=firebase.database.ServerValue.TIMESTAMP;
 let off=0;db&&db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
-const now=()=>Date.now()+off,WARN=15000,LIMIT=25000,RES=6000,MAXP=12;
+const now=()=>Date.now()+off,RES=6000,MAXP=12,LM=d=>(d&&d.lim||25)*1000;
 const S={mode:'',name:'',code:'',d:null,pid:sessionStorage.pid||(sessionStorage.pid=Math.random().toString(36).slice(2,10))};
 const R=c=>db.ref('rooms/'+(c||S.code));
 const QS=["En zeki kim? 🧠","Grubun en komiği kim? 😂","En çok kim geç kalır? ⏰","En iyi arkadaş kim? 🤝","Kim en çok yemek yer? 🍔","Sır tutmasını en iyi kim bilir? 🤐","Kim ilk evlenir? 💍","Kim zengin olur? 💰","En şanslı kim? 🍀","En çok kim uyur? 😴","Kim en çok telefona bakar? 📱","Issız adada kim hayatta kalır? 🏝️","En çok kim yalan söyler? 🤥","Kim en iyi dans eder? 💃","En cesur kim? 🦁","Kim en çok ağlar? 😭","En şık kim? 😎","Yarışmada kim birinci olur? 🏆","En çabuk kim sinirlenir? 😡","Kim ünlü olur? 🌟","En çok kim dedikodu yapar? 🗣️","Kim en iyi yemek yapar? 👨‍🍳","Kim en çok kaybolur? 🧭","Kim en çok para harcar? 💸","Kim en iyi sürpriz yapar? 🎁","Kim en çok oyun oynar? 🎮","En sakin kim? 🧘","Zombi istilasında ilk kim gider? 🧟","En iyi lider kim olur? 👑","Kim en çok şikayet eder? 🙄"];
@@ -122,6 +146,24 @@ function snd(id){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)(
 }catch(e){}}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',4500)}
 
+function toResult(r,d){const cnt={},vs=d.votes||{};Object.values(vs).forEach(t=>cnt[t]=(cnt[t]||0)+1);const mx=Math.max(0,...Object.values(cnt)),u={phase:'result',t0:TS};
+ if(mx)Object.keys(cnt).forEach(id=>{if(cnt[id]==mx&&d.players[id])u['players/'+id+'/pts']=(d.players[id].pts||0)+1});r.update(u)}
+const lobbyU=d=>{const u={phase:'lobby',qi:0,qs:pick(),votes:null};P(d).forEach(p=>u['players/'+p[0]+'/pts']=0);return u};
+// ---- sohbet ----
+const fmt=ts=>{const x=new Date(ts||Date.now());return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
+const chHtml=(o,mine)=>Object.values(o||{}).sort((a,b)=>a.ts-b.ts).map(m=>`<div class="m ${mine(m)?'me':''} ${m.a?'adm':''}"><b style="color:${esc(m.c)}">${m.a?'👑 ':''}${esc(m.n)}</b><span>${esc(m.t)}</span><small>${fmt(m.ts)}</small></div>`).join('')||'<p class="cr">Henüz mesaj yok</p>';
+function sendC(c,inp,x){const t=inp.value.trim().slice(0,200);if(!t||!c)return;if(!x.a&&S.d&&S.d.mute)return toast('Sohbet yönetici tarafından kapatıldı');if(Date.now()-(S.lt||0)<600)return;S.lt=Date.now();inp.value='';db.ref('chats/'+c).push(Object.assign({t,ts:TS},x))}
+function chatOn(c){S.cref=db.ref('chats/'+c).limitToLast(50);S.un=0;S.cn=-1;
+ S.cref.on('value',s=>{const o=s.val()||{},a=Object.values(o).sort((x,y)=>x.ts-y.ts),l=a[a.length-1],op=$('#chat').classList.contains('on');
+  if(S.cn>=0&&!op&&l&&l.p!=S.pid&&a.length>S.cn)S.un+=a.length-S.cn;S.cn=a.length;
+  const b=$('#chB');b.textContent=S.un;b.style.display=S.un?'flex':'none';
+  const lg=$('#chLog');lg.innerHTML=chHtml(o,m=>m.p==S.pid);lg.scrollTop=1e9})}
+const sendP=()=>S.d&&sendC(S.code,$('#ci'),{p:S.pid,n:S.name,c:S.d.players[S.pid].col});
+$('#chBtn').onclick=()=>{$('#chat').classList.add('on');S.un=0;$('#chB').style.display='none';$('#chLog').scrollTop=1e9;$('#ci').focus()};
+$('#chX').onclick=()=>$('#chat').classList.remove('on');
+$('#cs').onclick=sendP;$('#ci').onkeydown=e=>{if(e.key=='Enter')sendP()};
+$('#ai').onkeydown=e=>{if(e.key=='Enter')sendC(A.code,$('#ai'),ADM)};
+const ADM={a:1,p:'admin',n:'Yönetici',c:'#f2b84b'};
 // ---- menü akışı ----
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;show('nick');$('#nm').focus()});
 $('#nickOk').onclick=()=>{const n=$('#nm').value.trim();if(!n)return alert('Bir takma ad yaz');S.name=n;S.mode=='create'?makeRoom():show('join')};
@@ -134,13 +176,13 @@ async function join(c){if(!db)return;if(c.length<4)return alert('4 haneli kod ya
  const ps=s.val().players||{};if(!ps[S.pid]&&Object.keys(ps).length>=MAXP)return alert('Oda dolu (en fazla 12 kişi)');
  if(!ps[S.pid]){const seat=Object.values(ps).reduce((m,p)=>Math.max(m,p.seat||0),0)+1;
   await R(c).child('players/'+S.pid).set({n:S.name,col:SW[(seat-1)%12],sk:SK[(seat*5)%6],seat,joined:TS,on:true})}
- S.code=c;S.lk=S.lm=undefined;S.joined=0;S.ref=R();
+ S.code=c;S.lk=S.lm=undefined;S.joined=0;S.ref=R();chatOn(c);
  S.ref.on('value',s=>{const d=s.val();S.d=d;
   if(!d)return leave('Oda kapatıldı');
   if(!(d.players&&d.players[S.pid]))return S.joined?leave('Odadan çıkarıldın'):0;
   S.joined=1;ev(d);draw()});
  show('game')}
-function leave(msg){if(S.ref)S.ref.off();try{R().child('players/'+S.pid+'/on').onDisconnect().cancel()}catch(e){}
+function leave(msg){if(S.ref)S.ref.off();S.cref&&S.cref.off();$('#chat').classList.remove('on');try{R().child('players/'+S.pid+'/on').onDisconnect().cancel()}catch(e){}
  S.code='';S.joined=0;S.d=null;$('#warn').style.display='none';show('menu');if(msg)alert(msg)}
 db&&db.ref('.info/connected').on('value',s=>{if(s.val()&&S.code&&S.d&&S.d.players&&S.d.players[S.pid]){const p=R().child('players/'+S.pid+'/on');p.onDisconnect().set(false);p.set(true)}});
 function ev(d){const k=d.snd&&d.snd.n,m=d.msg&&d.msg.n;
@@ -153,9 +195,9 @@ function ctl(){const d=S.d;if(!d)return false;const o=P(d).filter(p=>p[1].on).so
 function nextQ(r,d){const n=(d.qi||0)+1;if(n>=(d.qs||[]).length)r.update({phase:'end',votes:null});else r.update({qi:n,phase:'vote',t0:TS,votes:null})}
 setInterval(()=>{const d=S.d;if(!d||!S.joined||!ctl())return;const t=now();
  if(d.phase=='vote'){const on=P(d).filter(p=>p[1].on),vs=d.votes||{};
-  if((on.length&&on.every(p=>vs[p[0]]))||t-d.t0>=LIMIT)R().update({phase:'result',t0:TS})}
+  if((on.length&&on.every(p=>vs[p[0]]))||t-d.t0>=LM(d))toResult(R(),d)}
  else if(d.phase=='result'&&t-d.t0>=RES)nextQ(R(),d)},400);
-setInterval(()=>{const d=S.d;if(!d||!S.joined)return;const el=now()-d.t0,w=d.phase=='vote'&&el>=WARN,sec=Math.max(0,Math.ceil((LIMIT-el)/1000));
+setInterval(()=>{const d=S.d;if(!d||!S.joined)return;const L=LM(d),el=now()-d.t0,w=d.phase=='vote'&&el>=L-10000,sec=Math.max(0,Math.ceil((L-el)/1000));$('#tb i').style.width=d.phase=='vote'?Math.max(0,100-100*el/L)+'%':'0%';
  document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=w?'⚠ '+sec:'');
  const me=!(d.votes&&d.votes[S.pid]),b=$('#warn');
  if(w&&me){b.style.display='block';b.textContent='⚠ Oy ver! '+sec+' sn kaldı';if(S.bq!==d.qi+'-'+d.t0){S.bq=d.qi+'-'+d.t0;snd('alarm');navigator.vibrate&&navigator.vibrate(300)}}
@@ -171,12 +213,12 @@ function draw(){const d=S.d,ps=P(d),n=ps.length,me=Math.max(0,ps.findIndex(p=>p[
   let st='';if(ph=='vote'){if(v)st=`<small>✔ ${esc(tg?tg.n:'?')}</small>`;else if(p.on)st=`<small class="cd" data-cd="${id}"></small>`}
   if(cnt[id]&&(ph=='vote'||ph=='result'))st+=`<b style="color:var(--ac2)">${cnt[id]} oy${win?' 🏆':''}</b>`;
   const btn=ph=='vote'&&!vs[S.pid]?`<button data-v="${id}">Oy Ver</button>`:'';
-  seats+=`<div class="lb ${p.on?'':'off'} ${win?'win':''}" style="left:${lx}%;top:${ly}%"><span class="nm">${esc(p.n)}${id==S.pid?' (sen)':''}</span>${st}${btn}</div>`;
+  seats+=`<div class="lb ${p.on?'':'off'} ${win?'win':''}" style="left:${lx}%;top:${ly}%;--c:${p.col}"><span class="nm">${esc(p.n)}${id==S.pid?' (sen)':''}</span>${p.pts?`<small>⭐${p.pts}</small>`:''}${st}${btn}</div>`;
   if(tg){const j=ps.findIndex(z=>z[0]==v),[x2,y2]=xy(ang(j),34),ex=x+(x2-x)*.86,ey=y+(y2-y)*.86;
    lines+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${p.col}" stroke-width=".7" opacity=".8"/><circle cx="${ex}" cy="${ey}" r="1.5" fill="${p.col}"/>`}});
  let c='';
  if(ph=='lobby')c=`<div>Oda kodu</div><h1 style="font-size:34px">${esc(S.code)}</h1><div>${n} oyuncu</div>`;
- else if(ph=='end')c=`<h2>🎉 Oyun bitti</h2>`;
+ else if(ph=='end')c='<b>🎉 Final</b>'+ps.slice().sort((a,b)=>(b[1].pts||0)-(a[1].pts||0)).slice(0,5).map((p,i)=>`<small>${['🥇','🥈','🥉','4.','5.'][i]} ${esc(p[1].n)} · ${p[1].pts||0}</small>`).join('');
  else if(q){let w='';if(ph=='result')w=mx?`<b style="color:var(--ac2)">🏆 ${esc(ps.filter(p=>cnt[p[0]]==mx).map(p=>p[1].n).join(', '))}</b>`:'<b>Kimse oy vermedi</b>';
   c=`<div style="color:${esc(q.c)};font-size:${+q.s||18}px;font-family:${esc(q.f)}">${esc(q.t)}</div>${w}<small>${(d.qi||0)+1}/${qs.length} · ${Object.keys(vs).length} oy</small>`}
  $('#tbl').innerHTML=`<div class="tab"></div><svg class="ln" viewBox="0 0 100 100">${lines}</svg><div class="ctr">${c}</div>${seats}`;
@@ -187,35 +229,47 @@ $('#tbl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!S.d||S.d.phas
  if(S.d.votes&&S.d.votes[S.pid])return;R().child('votes/'+S.pid).set(b.dataset.v)};
 $('#gctl').onclick=e=>{const id=e.target.id;
  if(id=='go')R().update({phase:'vote',qi:0,t0:TS,votes:null});
- if(id=='again')R().update({phase:'lobby',qi:0,qs:pick(),votes:null});
+ if(id=='again')R().update(lobbyU(S.d));
  if(id=='quit'){if(confirm('Odadan çıkılsın mı?')){R().child('players/'+S.pid).remove();leave()}}};
 
 // ---- yönetici paneli ----
 const A={code:'',rooms:{},edit:-1};
 $('#admBtn').onclick=()=>{if(!db)return;if(prompt('Yönetici şifresi:')!=='1221')return alert('Yanlış şifre');
  show('adm');if(!A.on){A.on=1;db.ref('rooms').on('value',s=>{A.rooms=s.val()||{};admDraw()})}admDraw()};
-function admDraw(){const rs=A.rooms;let h='';
- if(!A.code){h='<h3>Aktif odalar</h3>'+(Object.keys(rs).map(c=>{const d=rs[c],ps=P(d);return `<div class="box row"><b>${c}</b><span>${ps.filter(p=>p[1].on).length}/${ps.length} oyuncu · ${esc(d.phase)}</span><button data-a="open" data-c="${c}">Yönet</button></div>`}).join('')||'<p>Şu an oda yok.</p>');$('#aform').style.display='none'}
- else{const d=rs[A.code];if(!d){A.code='';return admDraw()}const ps=P(d),qs=d.qs||[];$('#aform').style.display='block';
+function admDraw(){const rs=A.rooms,ks=Object.keys(rs);let h='';
+ if(!A.code){const on=ks.reduce((n,c)=>n+P(rs[c]).filter(p=>p[1].on).length,0);
+  h=`<div class="stat"><div><b>${ks.length}</b>oda</div><div><b>${on}</b>online oyuncu</div></div>`+(ks.map(c=>{const d=rs[c],ps=P(d);return `<div class="box row"><b style="font-size:20px">${c}</b><span>${ps.filter(p=>p[1].on).length}/${ps.length} oyuncu · ${esc(d.phase)} · ${(d.qi||0)+1}. soru</span><button data-a="open" data-c="${c}">Yönet</button></div>`}).join('')||'<p>Şu an oda yok.</p>');$('#aform').style.display='none'}
+ else{const d=rs[A.code];if(!d){A.code='';A.cref&&A.cref.off();return admDraw()}const ps=P(d),qs=d.qs||[],vs=d.votes||{},lim=d.lim||25;$('#aform').style.display='block';
   h=`<div class="box"><div class="row"><b style="font-size:20px">Oda ${A.code}</b><span>${esc(d.phase)} · soru ${(d.qi||0)+1}/${qs.length}</span><button class="s" data-a="back">← Odalar</button></div>
-  <div class="row" style="margin-top:8px"><button data-a="next">Sonraki soru</button><button data-a="fin">Turu bitir</button><button class="s" data-a="lobby">Lobiye al</button><button class="d" data-a="delroom">Odayı sil</button></div></div>
-  <div class="box"><b>Oyuncular</b>${ps.map(([id,p],i)=>`<div class="row" style="margin-top:6px"><span>${p.on?'🟢':'⚪'} ${esc(p.n)}</span><button class="s" data-a="mv" data-i="${i}" data-dir="-1">◀</button><button class="s" data-a="mv" data-i="${i}" data-dir="1">▶</button><button class="d" data-a="kick" data-id="${id}">At</button></div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button data-a="next">Sonraki soru</button><button data-a="fin">Turu bitir</button><button class="s" data-a="clearv">Oyları sıfırla</button><button class="s" data-a="lobby">Lobiye al</button><button class="s" data-a="reshuf">Yeni 10 soru + puan sıfırla</button></div>
+  <div class="row" style="margin-top:8px"><button class="s" data-a="shuf">🔀 Yerleri karıştır</button><button class="s" data-a="mute">${d.mute?'🔓 Sohbeti aç':'🔒 Sohbeti kapat'}</button><button class="s" data-a="clrchat">Sohbeti temizle</button><label>Süre <select data-a="lim" style="width:auto;padding:7px">${[15,25,40,60].map(x=>`<option value="${x}" ${x==lim?'selected':''}>${x} sn</option>`).join('')}</select></label><button class="d" data-a="delroom">Odayı sil</button></div></div>
+  <div class="box"><b>Oyuncular</b>${ps.map(([id,p],i)=>`<div class="row" style="margin-top:6px"><i class="dot" style="background:${p.col}"></i><span>${p.on?'🟢':'⚪'} ${esc(p.n)} ${vs[id]?'✔':''} ⭐${p.pts||0}</span><button class="s" data-a="mv" data-i="${i}" data-dir="-1">◀</button><button class="s" data-a="mv" data-i="${i}" data-dir="1">▶</button><button class="s" data-a="ren" data-i="${i}">✏️</button><button class="s" data-a="col" data-i="${i}">🎨</button><button class="d" data-a="kick" data-id="${id}">At</button></div>`).join('')}</div>
   <div class="box"><b>Yazılar</b>${qs.map((q,i)=>`<div class="row ${i==d.qi?'cur':''}" style="margin-top:6px"><span style="color:${esc(q.c)};font-size:${Math.min(+q.s||18,26)}px;font-family:${esc(q.f)}">${i+1}. ${esc(q.t)}</span><button data-a="go" data-i="${i}">▶</button><button class="s" data-a="up" data-i="${i}">▲</button><button class="s" data-a="dn" data-i="${i}">▼</button><button class="s" data-a="ed" data-i="${i}">✏️</button><button class="d" data-a="del" data-i="${i}">🗑</button></div>`).join('')}</div>`}
  $('#adet').innerHTML=h}
+$('#adm').onchange=e=>{if(e.target.dataset.a=='lim'&&A.code)R(A.code).update({lim:+e.target.value})};
+function admChatOn(c){A.cref&&A.cref.off();A.cref=db.ref('chats/'+c).limitToLast(60);A.cref.on('value',s=>{const l=$('#alog');l.innerHTML=chHtml(s.val(),m=>m.a);l.scrollTop=1e9})}
 $('#adm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a=='exit')return show('menu');
- if(a=='open'){A.code=b.dataset.c;return admDraw()}
- if(a=='back'){A.code='';return admDraw()}
+ if(a=='open'){A.code=b.dataset.c;admChatOn(A.code);return admDraw()}
+ if(a=='back'){A.code='';A.cref&&A.cref.off();return admDraw()}
  const d=A.rooms[A.code],r=A.code&&R(A.code);if(!d)return;
  const qs=JSON.parse(JSON.stringify(d.qs||[])),ps=P(d);
  if(a=='next')nextQ(r,d);
- if(a=='fin')r.update({phase:'result',t0:TS});
+ if(a=='fin')toResult(r,d);
  if(a=='lobby')r.update({phase:'lobby',qi:0,votes:null});
- if(a=='delroom'&&confirm('Oda silinsin mi?')){r.remove();A.code=''}
+ if(a=='reshuf')r.update(lobbyU(d));
+ if(a=='delroom'&&confirm('Oda silinsin mi?')){r.remove();db.ref('chats/'+A.code).remove();A.cref&&A.cref.off();A.code=''}
  if(a=='kick')r.child('players/'+b.dataset.id).remove();
  if(a=='mv'){const j=i+ +b.dataset.dir;if(j<0||j>=ps.length)return;const u={};u[ps[i][0]+'/seat']=ps[j][1].seat;u[ps[j][0]+'/seat']=ps[i][1].seat;r.child('players').update(u)}
  if(a=='snd')r.child('snd').set({id:b.dataset.id,n:Math.random()});
  if(a=='msg'){const t=$('#mt').value.trim();if(t){r.child('msg').set({t,n:Math.random()});$('#mt').value=''}}
+ if(a=='clearv')r.update({votes:null,t0:TS});
+ if(a=='shuf'){const q=ps.map(p=>p[1].seat).sort(()=>Math.random()-.5),u={};ps.forEach((p,k)=>u[p[0]+'/seat']=q[k]);r.child('players').update(u)}
+ if(a=='mute')r.update({mute:!d.mute});
+ if(a=='clrchat')db.ref('chats/'+A.code).remove();
+ if(a=='say')sendC(A.code,$('#ai'),ADM);
+ if(a=='ren'){const n=prompt('Yeni ad',ps[i][1].n);if(n&&n.trim())r.child('players/'+ps[i][0]+'/n').set(n.trim().slice(0,14))}
+ if(a=='col')r.child('players/'+ps[i][0]+'/col').set(SW[(SW.indexOf(ps[i][1].col)+1)%12]);
  if(a=='go')r.update({qi:i,phase:'vote',t0:TS,votes:null});
  if(a=='up'&&i>0){[qs[i-1],qs[i]]=[qs[i],qs[i-1]];r.update({qs})}
  if(a=='dn'&&i<qs.length-1){[qs[i+1],qs[i]]=[qs[i],qs[i+1]];r.update({qs})}
