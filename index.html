@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Masa Oyunu - Ghost Pulse Studio</title>
+<meta name="theme-color" content="#120c1c"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>Masa Oyunu - Ghost Pulse Studio</title>
 <style>
 :root{--bg:#120c1c;--card:#221733;--tx:#f6efe4;--ac:#e0475b;--ac2:#f2b84b}
 *{box-sizing:border-box;margin:0}
@@ -55,6 +55,20 @@ button{box-shadow:0 3px 0 #0004}
 .m.me{align-self:flex-end;background:#5b2f4f;border-radius:12px 12px 3px 12px}.m.adm{border:1px solid var(--ac2)}
 .m b{font-size:12px}.m small{opacity:.5;font-size:10px;align-self:flex-end}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#menu>div:first-child{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-10px) rotate(6deg)}}
+button{transition:filter .15s}button:hover{filter:brightness(1.15)}
+.tab{background:radial-gradient(circle at 50% 40%,var(--f1,#23895d),var(--f2,#0d4630))}
+.ctr.pop>*{animation:pp .5s}@keyframes pp{from{transform:scale(.6);opacity:0}}
+.lb.sp .nm{border-color:#4ade80;box-shadow:0 0 14px #4ade80}.row.sp{outline:2px solid #4ade80}
+.cf{position:fixed;top:-30px;z-index:20;pointer-events:none;font-style:normal;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.fl{position:fixed;z-index:20;font-size:34px;pointer-events:none;font-style:normal;animation:fy 1.6s ease-out forwards}@keyframes fy{to{transform:translateY(-120px) scale(1.6);opacity:0}}
+#dock{position:fixed;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:8px;z-index:8}#game.on #dock{display:flex}
+#dock button{width:50px;height:50px;border-radius:50%;padding:0;font-size:20px;box-shadow:0 6px 20px #0008}
+#dock .off{background:#4a3a62}#dock .on{background:#1f9d62}#dock .bad{background:#c0392b}
+#chBtn{bottom:calc(14px + env(safe-area-inset-bottom))}
+#emo{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom));display:none;gap:4px;z-index:8;background:var(--card);padding:6px;border-radius:14px}#emo.on{display:flex}#emo button{background:none;font-size:24px;padding:6px;box-shadow:none}
+#set{position:fixed;left:0;bottom:0;width:min(400px,100vw);max-height:75vh;overflow:auto;background:var(--card);border-radius:16px 16px 0 0;z-index:10;display:none;box-shadow:0 -6px 30px #000a;text-align:left}#set.on{display:block}
+#set label,#adm label{display:flex;flex-direction:column;gap:4px}input[type=range]{padding:0;background:none}
 </style></head><body>
 
 <div id="warn"></div><div id="toast"></div>
@@ -63,6 +77,7 @@ button{box-shadow:0 3px 0 #0004}
  <div style="font-size:64px">👻</div><h1>Masa Oyunu</h1><p>Kim kime oy verir?</p>
  <button data-m="create">Oda Kur</button>
  <button data-m="join">Odaya Katıl</button>
+ <button class="s" id="inst">📲 Ana ekrana ekle</button>
  <button class="s" id="admBtn">Yönetici Paneli</button>
  <p class="cr">Ghost Pulse Studio · Yapımcı: Özgür Gök</p>
 </section>
@@ -82,6 +97,13 @@ button{box-shadow:0 3px 0 #0004}
 <section class="scr" id="game" style="justify-content:flex-start;max-width:700px">
  <div id="tbl"></div><div id="tb"><i></i></div>
  <div id="gctl"></div>
+ <div id="dock"><button id="bMic" class="off">🎙️</button><button id="bSpk" class="on">🔊</button><button id="bEmo" class="s">😀</button><button id="bSet" class="s">⚙️</button></div>
+ <div id="emo"><button>😂</button><button>👏</button><button>🔥</button><button>😮</button><button>💀</button><button>❤️</button></div>
+ <div id="set"><div class="row" style="padding:8px 12px"><b style="flex:1">⚙️ Ses ayarları</b><button class="s" id="stX">✕</button></div><div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:10px">
+  <label>🔊 Gelen ses seviyesi<input type="range" data-s="vv" min="0" max="2" step=".05"></label>
+  <label>🎙️ Mikrofon seviyesi<input type="range" data-s="mg" min="0" max="2" step=".05"></label>
+  <label>🔔 Efekt sesleri<input type="range" data-s="fv" min="0" max="1" step=".05"></label>
+  <b>Sesli sohbet</b><div id="vl"></div><button class="d" id="vLv">Sesli sohbetten ayrıl</button></div></div>
  <button id="chBtn">💬<b id="chB"></b></button>
  <div id="chat"><div class="row" style="padding:8px 12px"><b style="flex:1">💬 Sohbet</b><button class="s" id="chX">✕</button></div><div class="chlog" id="chLog"></div><div class="row" style="padding:8px"><input id="ci" maxlength="200" placeholder="Mesaj yaz..." style="flex:1"><button id="cs">Gönder</button></div></div>
 </section>
@@ -91,6 +113,8 @@ button{box-shadow:0 3px 0 #0004}
  <div id="adet"></div>
  <div id="aform" style="display:none">
   <div class="box"><b>💬 Oda sohbeti (canlı)</b><div class="chlog" id="alog"></div><div class="row"><input id="ai" maxlength="200" placeholder="Yönetici olarak yaz" style="flex:1"><button data-a="say">Gönder</button></div></div>
+  <div class="box"><b>🎙️ Sesli sohbet</b><div class="row" style="margin:6px 0"><button data-a="vj">Katıl</button><button class="s" data-a="vm">🎙 Mik. açık</button><button class="s" data-a="vs">🔊 Hoparlör açık</button><button class="d" data-a="vmall">Herkesi sustur / aç</button></div>
+   <label>Mikrofon seviyesi<input type="range" data-s="mg" min="0" max="2" step=".05"></label><label>Gelen ses seviyesi<input type="range" data-s="vv" min="0" max="2" step=".05"></label><div id="avl"></div></div>
   <div class="box"><b>Sesler (tüm odaya)</b><div class="row" id="snds" style="margin-top:6px"></div></div>
   <div class="box"><b>Duyuru gönder</b><div class="row" style="margin-top:6px"><input id="mt" placeholder="Mesaj" style="flex:1"><button data-a="msg">Gönder</button></div></div>
   <div class="box"><b>Yazı ekle / düzenle</b>
@@ -134,9 +158,9 @@ $('#snds').innerHTML=Object.entries(SN).map(([k,v])=>`<button class="s" data-a="
 
 // ---- ses ----
 let AC;
-function snd(id){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;
- const tone=(f,d,ty,at,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v||.3,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g);g.connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
- const noise=(d,at)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.4;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start(t+at)};
+function snd(id){if(V.deaf||!ST.fv)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime;
+ const tone=(f,d,ty,at,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime((v||.3)*ST.fv,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g);g.connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
+ const noise=(d,at)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.4*ST.fv;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start(t+at)};
  if(id=='ding'){tone(880,.6,'sine',0);tone(1320,.8,'sine',.12)}
  if(id=='korna'){tone(196,.5,'sawtooth',0);tone(196,.7,'sawtooth',.6)}
  if(id=='alarm')for(let i=0;i<6;i++)tone(i%2?600:900,.2,'square',i*.22,.2);
@@ -149,6 +173,69 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 function toResult(r,d){const cnt={},vs=d.votes||{};Object.values(vs).forEach(t=>cnt[t]=(cnt[t]||0)+1);const mx=Math.max(0,...Object.values(cnt)),u={phase:'result',t0:TS};
  if(mx)Object.keys(cnt).forEach(id=>{if(cnt[id]==mx&&d.players[id])u['players/'+id+'/pts']=(d.players[id].pts||0)+1});r.update(u)}
 const lobbyU=d=>{const u={phase:'lobby',qi:0,qs:pick(),votes:null};P(d).forEach(p=>u['players/'+p[0]+'/pts']=0);return u};
+// ---- sesli sohbet (WebRTC) ----
+let ST={vv:1,mg:1,fv:1};try{Object.assign(ST,JSON.parse(localStorage.st||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.st=JSON.stringify(ST)}catch(e){}};
+const TH={green:['#23895d','#0d4630'],red:['#b23a48','#5a1520'],blue:['#2f6fd0','#142f66'],purple:['#7b4bd1','#2e1a66'],night:['#3a3a4a','#15151d']};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
+const V={on:0,pcs:{},au:{},gn:{},src:{},an:{},sp:{},mut:{},vol:{},map:{},muted:0,deaf:0,forced:0};
+function uiV(){const m=V.muted||V.forced,b=$('#bMic'),k=$('#bSpk');
+ b.textContent=V.on&&m?'🔕':'🎙️';b.className=V.on?(m?'bad':'on'):'off';k.textContent=V.deaf?'🔇':'🔊';k.className=V.deaf?'bad':'on';
+ const j=$('[data-a=vj]');if(j){j.textContent=V.on?'Ayrıl':'Katıl';$('[data-a=vm]').textContent=m?'🔕 Mik. kapalı':'🎙 Mik. açık';$('[data-a=vs]').textContent=V.deaf?'🔇 Hoparlör kapalı':'🔊 Hoparlör açık'}}
+function applyMic(){if(V.g)V.g.gain.value=(V.muted||V.forced)?0:ST.mg;uiV()}
+function setVol(p){const g=V.gn[p];if(g)g.gain.value=V.deaf?0:ST.vv*(V.mut[p]?0:(V.vol[p]==null?1:V.vol[p]))}
+function allVol(){Object.keys(V.gn).forEach(setVol);uiV()}
+function uiPeers(){const m=V.map||{},h=V.on?(Object.keys(m).filter(p=>p!=V.id&&m[p].n).map(p=>`<div class="row"><span>${esc(m[p].n)}</span><button class="s" data-vm="${p}">${V.mut[p]?'🔇':'🔊'}</button><input type="range" data-vv="${p}" min="0" max="2" step=".1" value="${V.vol[p]==null?1:V.vol[p]}" style="width:90px"></div>`).join('')||'<p class="cr">Sesli sohbette başka kimse yok</p>'):'<p class="cr">Mikrofon düğmesine basıp sesli sohbete katıl</p>';
+ document.querySelectorAll('#vl,#avl').forEach(e=>e.innerHTML=h)}
+const vsig=(p,m)=>db.ref(`sig/${V.code}/${p}`).push(Object.assign({f:V.id},m));
+async function vJoin(code,id,name){if(V.on)return;
+ try{const raw=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  V.ctx=V.ctx||new(window.AudioContext||window.webkitAudioContext)();await V.ctx.resume();
+  const src=V.ctx.createMediaStreamSource(raw),dst=V.ctx.createMediaStreamDestination(),an=V.ctx.createAnalyser();an.fftSize=256;
+  V.g=V.ctx.createGain();src.connect(V.g);V.g.connect(dst);V.g.connect(an);V.an.me=an;V.raw=raw;V.out=dst.stream;
+ }catch(e){return toast('Mikrofon izni verilmedi ya da tarayıcı desteklemiyor')}
+ Object.assign(V,{on:1,code,id,muted:0,forced:0});applyMic();
+ const me=db.ref(`voice/${code}/${id}`);me.onDisconnect().remove();
+ V.sref=db.ref(`sig/${code}/${id}`);await V.sref.remove();me.set({n:name,ts:TS});
+ V.sref.on('child_added',s=>{const m=s.val();s.ref.remove();onSig(m)});
+ V.vref=db.ref('voice/'+code);V.vref.on('value',s=>{V.map=s.val()||{};sync()});uiPeers()}
+function vLeave(){if(!V.on)return;V.on=0;Object.keys(V.pcs).forEach(drop);V.raw&&V.raw.getTracks().forEach(t=>t.stop());
+ try{const r=db.ref(`voice/${V.code}/${V.id}`);r.onDisconnect().cancel();r.remove()}catch(e){}
+ V.sref&&V.sref.off();V.vref&&V.vref.off();V.map={};V.an={};V.sp={};uiV();uiPeers()}
+function sync(){const m=V.map,ok=Object.keys(m).filter(p=>m[p]&&m[p].n);
+ ok.forEach(p=>{if(p!=V.id&&!V.pcs[p])mk(p)});Object.keys(V.pcs).forEach(p=>{if(!ok.includes(p))drop(p)});
+ const f=!!(m[V.id]&&m[V.id].mm);if(f!=V.forced){V.forced=f;if(f)toast('Yönetici seni susturdu 🔇');applyMic()}uiPeers()}
+function mk(p){const pc=new RTCPeerConnection(ICE);V.pcs[p]=pc;V.out.getAudioTracks().forEach(t=>pc.addTrack(t,V.out));
+ pc.onicecandidate=e=>e.candidate&&vsig(p,{t:'i',d:JSON.stringify(e.candidate)});
+ pc.ontrack=e=>{if(V.au[p])return;const st=e.streams[0],a=V.au[p]=new Audio();a.srcObject=st;a.muted=true;a.play().catch(()=>{});
+  const s=V.src[p]=V.ctx.createMediaStreamSource(st),g=V.gn[p]=V.ctx.createGain(),an=V.ctx.createAnalyser();an.fftSize=256;s.connect(g);g.connect(V.ctx.destination);s.connect(an);V.an[p]=an;setVol(p)};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed'&&V.id<p){pc.restartIce();offer(p,pc,1)}};
+ if(V.id<p)offer(p,pc)}
+async function offer(p,pc,ri){try{const o=await pc.createOffer({iceRestart:!!ri});await pc.setLocalDescription(o);vsig(p,{t:'o',d:JSON.stringify(pc.localDescription)})}catch(e){}}
+async function onSig(m){const p=m.f;if(!V.on||!V.map[p])return;if(!V.pcs[p])mk(p);const pc=V.pcs[p];
+ const fl=async()=>{for(const c of pc._q||[])try{await pc.addIceCandidate(c)}catch(e){};pc._q=[]};
+ try{if(m.t=='o'){await pc.setRemoteDescription(JSON.parse(m.d));await fl();const a=await pc.createAnswer();await pc.setLocalDescription(a);vsig(p,{t:'a',d:JSON.stringify(pc.localDescription)})}
+ else if(m.t=='a'){await pc.setRemoteDescription(JSON.parse(m.d));await fl()}
+ else{const c=JSON.parse(m.d);pc.remoteDescription?await pc.addIceCandidate(c):(pc._q=pc._q||[]).push(c)}}catch(e){}}
+function drop(p){try{V.pcs[p].close()}catch(e){}delete V.pcs[p];if(V.au[p])V.au[p].srcObject=null;try{V.gn[p].disconnect();V.src[p].disconnect()}catch(e){}
+ delete V.au[p];delete V.gn[p];delete V.an[p];delete V.sp[p]}
+setInterval(()=>{if(!V.on)return;const b=new Uint8Array(128);Object.keys(V.an).forEach(k=>{V.an[k].getByteTimeDomainData(b);let m=0;for(const x of b)m=Math.max(m,Math.abs(x-128));
+ const id=k=='me'?V.id:k,on=m>8;if(V.sp[id]!==on){V.sp[id]=on;document.querySelectorAll('[data-pid="'+id+'"]').forEach(e=>e.classList.toggle('sp',on))}})},150);
+document.addEventListener('click',e=>{V.ctx&&V.ctx.resume();const b=e.target.closest('[data-vm]');if(b){const p=b.dataset.vm;V.mut[p]=!V.mut[p];setVol(p);uiPeers()}});
+document.addEventListener('input',e=>{const t=e.target,p=t.dataset.vv;if(p){V.vol[p]=+t.value;setVol(p)}
+ const k=t.dataset.s;if(k){ST[k]=+t.value;sv();document.querySelectorAll('[data-s="'+k+'"]').forEach(x=>x.value=ST[k]);k=='mg'?applyMic():allVol()}});
+document.querySelectorAll('[data-s]').forEach(x=>x.value=ST[x.dataset.s]);
+$('#bMic').onclick=()=>{if(!V.on)return vJoin(S.code,S.pid,S.name);V.muted=!V.muted;applyMic()};
+$('#bSpk').onclick=()=>{V.deaf=!V.deaf;allVol()};
+$('#bSet').onclick=()=>$('#set').classList.toggle('on');$('#stX').onclick=()=>$('#set').classList.remove('on');$('#vLv').onclick=vLeave;
+$('#bEmo').onclick=()=>$('#emo').classList.toggle('on');
+$('#emo').onclick=e=>{const b=e.target.closest('button');if(!b||!S.d||Date.now()-(S.le||0)<500)return;S.le=Date.now();R().child('react').set({e:b.textContent,p:S.pid,n:Math.random()})};
+function burst(){for(let i=0;i<36;i++){const e=document.createElement('i');e.className='cf';e.textContent=['🎉','✨','🎊','⭐','💖'][i%5];e.style.cssText=`left:${Math.random()*100}vw;animation-delay:${Math.random()*.6}s;font-size:${16+Math.random()*16}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+function fly(e,p){setTimeout(()=>{const t=document.querySelector('#tbl [data-pid="'+p+'"]');if(!t)return;const r=t.getBoundingClientRect(),x=document.createElement('i');x.className='fl';x.textContent=e;x.style.left=r.left+r.width/2-17+'px';x.style.top=r.top-10+'px';document.body.appendChild(x);setTimeout(()=>x.remove(),1700)},60)}
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#inst').style.display='none';
+$('#inst').onclick=()=>{if(ip){ip.prompt();ip=null}else alert(/iPhone|iPad|iPod/i.test(navigator.userAgent)?"iPhone/iPad: Safari'de alttaki Paylaş (⬆️) simgesine dokun, sonra 'Ana Ekrana Ekle' seç.":"Android: tarayıcı menüsü (⋮) > 'Uygulamayı yükle' ya da 'Ana ekrana ekle'. Bilgisayar: adres çubuğundaki yükle (⊕) simgesi.")};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---- sohbet ----
 const fmt=ts=>{const x=new Date(ts||Date.now());return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')};
 const chHtml=(o,mine)=>Object.values(o||{}).sort((a,b)=>a.ts-b.ts).map(m=>`<div class="m ${mine(m)?'me':''} ${m.a?'adm':''}"><b style="color:${esc(m.c)}">${m.a?'👑 ':''}${esc(m.n)}</b><span>${esc(m.t)}</span><small>${fmt(m.ts)}</small></div>`).join('')||'<p class="cr">Henüz mesaj yok</p>';
@@ -176,18 +263,19 @@ async function join(c){if(!db)return;if(c.length<4)return alert('4 haneli kod ya
  const ps=s.val().players||{};if(!ps[S.pid]&&Object.keys(ps).length>=MAXP)return alert('Oda dolu (en fazla 12 kişi)');
  if(!ps[S.pid]){const seat=Object.values(ps).reduce((m,p)=>Math.max(m,p.seat||0),0)+1;
   await R(c).child('players/'+S.pid).set({n:S.name,col:SW[(seat-1)%12],sk:SK[(seat*5)%6],seat,joined:TS,on:true})}
- S.code=c;S.lk=S.lm=undefined;S.joined=0;S.ref=R();chatOn(c);
+ S.code=c;S.lk=S.lm=S.lr=undefined;S.joined=0;S.ref=R();chatOn(c);
  S.ref.on('value',s=>{const d=s.val();S.d=d;
   if(!d)return leave('Oda kapatıldı');
   if(!(d.players&&d.players[S.pid]))return S.joined?leave('Odadan çıkarıldın'):0;
   S.joined=1;ev(d);draw()});
  show('game')}
-function leave(msg){if(S.ref)S.ref.off();S.cref&&S.cref.off();$('#chat').classList.remove('on');try{R().child('players/'+S.pid+'/on').onDisconnect().cancel()}catch(e){}
+function leave(msg){if(S.ref)S.ref.off();S.cref&&S.cref.off();vLeave();$('#chat').classList.remove('on');$('#set').classList.remove('on');try{R().child('players/'+S.pid+'/on').onDisconnect().cancel()}catch(e){}
  S.code='';S.joined=0;S.d=null;$('#warn').style.display='none';show('menu');if(msg)alert(msg)}
 db&&db.ref('.info/connected').on('value',s=>{if(s.val()&&S.code&&S.d&&S.d.players&&S.d.players[S.pid]){const p=R().child('players/'+S.pid+'/on');p.onDisconnect().set(false);p.set(true)}});
 function ev(d){const k=d.snd&&d.snd.n,m=d.msg&&d.msg.n;
  if(S.lk===undefined)S.lk=k;else if(k!==S.lk){S.lk=k;snd(d.snd.id)}
- if(S.lm===undefined)S.lm=m;else if(m!==S.lm){S.lm=m;toast(d.msg.t)}}
+ if(S.lm===undefined)S.lm=m;else if(m!==S.lm){S.lm=m;toast(d.msg.t)}
+ const rc=d.react&&d.react.n;if(S.lr===undefined)S.lr=rc;else if(rc!==S.lr){S.lr=rc;fly(d.react.e,d.react.p)}}
 
 // ---- oyun mantığı ----
 const P=d=>Object.entries((d&&d.players)||{}).filter(p=>p[1].n).sort((a,b)=>a[1].seat-b[1].seat);
@@ -206,52 +294,54 @@ setInterval(()=>{const d=S.d;if(!d||!S.joined)return;const L=LM(d),el=now()-d.t0
 function draw(){const d=S.d,ps=P(d),n=ps.length,me=Math.max(0,ps.findIndex(p=>p[0]==S.pid)),vs=d.votes||{},ph=d.phase,qs=d.qs||[],q=qs[d.qi||0];
  const cnt={};Object.values(vs).forEach(t=>cnt[t]=(cnt[t]||0)+1);const mx=Math.max(0,...Object.values(cnt));
  const ang=i=>(90+(i-me)*360/n)*Math.PI/180,xy=(a,r)=>[50+r*Math.cos(a),50+r*Math.sin(a)];
+ const key=ph+'|'+(d.qi||0),pop=S.pk!=key,hide=d.anon&&ph=='vote',T=TH[d.theme]||TH.green;if(pop){S.pk=key;if(ph=='result'||ph=='end')burst()}$('#tbl').style.cssText=`--f1:${T[0]};--f2:${T[1]}`;
  let seats='',lines='';
  ps.forEach(([id,p],i)=>{const a=ang(i),[x,y]=xy(a,34),[lx,ly]=xy(a,46),v=vs[id],tg=v&&d.players[v],win=ph=='result'&&mx&&cnt[id]==mx;
   const arm=`<div class="arm"><i class="h" style="background:${p.sk}"></i><i class="sl" style="background:${p.col}"></i></div>`;
   seats+=`<div class="arms" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${a*180/Math.PI}deg)">${arm}${arm}</div>`;
-  let st='';if(ph=='vote'){if(v)st=`<small>✔ ${esc(tg?tg.n:'?')}</small>`;else if(p.on)st=`<small class="cd" data-cd="${id}"></small>`}
-  if(cnt[id]&&(ph=='vote'||ph=='result'))st+=`<b style="color:var(--ac2)">${cnt[id]} oy${win?' 🏆':''}</b>`;
+  let st='';if(ph=='vote'){if(v)st=`<small>✔${hide?'':' '+esc(tg?tg.n:'?')}</small>`;else if(p.on)st=`<small class="cd" data-cd="${id}"></small>`}
+  if(cnt[id]&&!hide&&(ph=='vote'||ph=='result'))st+=`<b style="color:var(--ac2)">${cnt[id]} oy${win?' 🏆':''}</b>`;
   const btn=ph=='vote'&&!vs[S.pid]?`<button data-v="${id}">Oy Ver</button>`:'';
-  seats+=`<div class="lb ${p.on?'':'off'} ${win?'win':''}" style="left:${lx}%;top:${ly}%;--c:${p.col}"><span class="nm">${esc(p.n)}${id==S.pid?' (sen)':''}</span>${p.pts?`<small>⭐${p.pts}</small>`:''}${st}${btn}</div>`;
-  if(tg){const j=ps.findIndex(z=>z[0]==v),[x2,y2]=xy(ang(j),34),ex=x+(x2-x)*.86,ey=y+(y2-y)*.86;
+  seats+=`<div class="lb ${p.on?'':'off'} ${win?'win':''} ${V.sp[id]?'sp':''}" data-pid="${id}" style="left:${lx}%;top:${ly}%;--c:${p.col}"><span class="nm">${V.map[id]?(V.map[id].mm?'🔕 ':'🎙 '):''}${esc(p.n)}${id==S.pid?' (sen)':''}</span>${p.pts?`<small>⭐${p.pts}</small>`:''}${st}${btn}</div>`;
+  if(tg&&!hide){const j=ps.findIndex(z=>z[0]==v),[x2,y2]=xy(ang(j),34),ex=x+(x2-x)*.86,ey=y+(y2-y)*.86;
    lines+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${p.col}" stroke-width=".7" opacity=".8"/><circle cx="${ex}" cy="${ey}" r="1.5" fill="${p.col}"/>`}});
  let c='';
  if(ph=='lobby')c=`<div>Oda kodu</div><h1 style="font-size:34px">${esc(S.code)}</h1><div>${n} oyuncu</div>`;
  else if(ph=='end')c='<b>🎉 Final</b>'+ps.slice().sort((a,b)=>(b[1].pts||0)-(a[1].pts||0)).slice(0,5).map((p,i)=>`<small>${['🥇','🥈','🥉','4.','5.'][i]} ${esc(p[1].n)} · ${p[1].pts||0}</small>`).join('');
  else if(q){let w='';if(ph=='result')w=mx?`<b style="color:var(--ac2)">🏆 ${esc(ps.filter(p=>cnt[p[0]]==mx).map(p=>p[1].n).join(', '))}</b>`:'<b>Kimse oy vermedi</b>';
   c=`<div style="color:${esc(q.c)};font-size:${+q.s||18}px;font-family:${esc(q.f)}">${esc(q.t)}</div>${w}<small>${(d.qi||0)+1}/${qs.length} · ${Object.keys(vs).length} oy</small>`}
- $('#tbl').innerHTML=`<div class="tab"></div><svg class="ln" viewBox="0 0 100 100">${lines}</svg><div class="ctr">${c}</div>${seats}`;
- let g='';if(ph=='lobby')g=ctl()?`<button id="go">▶ Oyunu Başlat</button>`:'<p>Başlatılması bekleniyor...</p>';
+ $('#tbl').innerHTML=`<div class="tab"></div><svg class="ln" viewBox="0 0 100 100">${lines}</svg><div class="ctr ${pop?'pop':''}">${c}</div>${seats}`;
+ let g='';if(ph=='lobby')g=(ctl()?`<button id="go">▶ Oyunu Başlat</button>`:'<p>Başlatılması bekleniyor...</p>')+'<button class="s" id="inv">📨 Davet</button>';
  if(ph=='end'&&ctl())g=`<button id="again">🔁 Yeniden oyna</button>`;
  $('#gctl').innerHTML=g+`<button class="s" id="quit">Çık</button>`}
 $('#tbl').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!S.d||S.d.phase!='vote')return;
  if(S.d.votes&&S.d.votes[S.pid])return;R().child('votes/'+S.pid).set(b.dataset.v)};
 $('#gctl').onclick=e=>{const id=e.target.id;
+ if(id=='inv'){const u=location.origin+location.pathname+'?r='+S.code;if(navigator.share)navigator.share({title:'Masa Oyunu',text:'Odaya katıl: '+S.code,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('Davet linki kopyalandı'))}
  if(id=='go')R().update({phase:'vote',qi:0,t0:TS,votes:null});
  if(id=='again')R().update(lobbyU(S.d));
  if(id=='quit'){if(confirm('Odadan çıkılsın mı?')){R().child('players/'+S.pid).remove();leave()}}};
 
 // ---- yönetici paneli ----
-const A={code:'',rooms:{},edit:-1};
+const A={code:'',rooms:{},edit:-1,vid:'adm'+Math.random().toString(36).slice(2,7)};
 $('#admBtn').onclick=()=>{if(!db)return;if(prompt('Yönetici şifresi:')!=='1221')return alert('Yanlış şifre');
- show('adm');if(!A.on){A.on=1;db.ref('rooms').on('value',s=>{A.rooms=s.val()||{};admDraw()})}admDraw()};
+ show('adm');if(!A.on){A.on=1;db.ref('rooms').on('value',s=>{A.rooms=s.val()||{};admDraw()});db.ref('voice').on('value',s=>{A.voiceAll=s.val()||{};admDraw()})}admDraw()};
 function admDraw(){const rs=A.rooms,ks=Object.keys(rs);let h='';
  if(!A.code){const on=ks.reduce((n,c)=>n+P(rs[c]).filter(p=>p[1].on).length,0);
   h=`<div class="stat"><div><b>${ks.length}</b>oda</div><div><b>${on}</b>online oyuncu</div></div>`+(ks.map(c=>{const d=rs[c],ps=P(d);return `<div class="box row"><b style="font-size:20px">${c}</b><span>${ps.filter(p=>p[1].on).length}/${ps.length} oyuncu · ${esc(d.phase)} · ${(d.qi||0)+1}. soru</span><button data-a="open" data-c="${c}">Yönet</button></div>`}).join('')||'<p>Şu an oda yok.</p>');$('#aform').style.display='none'}
- else{const d=rs[A.code];if(!d){A.code='';A.cref&&A.cref.off();return admDraw()}const ps=P(d),qs=d.qs||[],vs=d.votes||{},lim=d.lim||25;$('#aform').style.display='block';
+ else{const d=rs[A.code];if(!d){A.code='';A.cref&&A.cref.off();return admDraw()}const ps=P(d),qs=d.qs||[],vs=d.votes||{},lim=d.lim||25,vo=(A.voiceAll||{})[A.code]||{};$('#aform').style.display='block';
   h=`<div class="box"><div class="row"><b style="font-size:20px">Oda ${A.code}</b><span>${esc(d.phase)} · soru ${(d.qi||0)+1}/${qs.length}</span><button class="s" data-a="back">← Odalar</button></div>
   <div class="row" style="margin-top:8px"><button data-a="next">Sonraki soru</button><button data-a="fin">Turu bitir</button><button class="s" data-a="clearv">Oyları sıfırla</button><button class="s" data-a="lobby">Lobiye al</button><button class="s" data-a="reshuf">Yeni 10 soru + puan sıfırla</button></div>
-  <div class="row" style="margin-top:8px"><button class="s" data-a="shuf">🔀 Yerleri karıştır</button><button class="s" data-a="mute">${d.mute?'🔓 Sohbeti aç':'🔒 Sohbeti kapat'}</button><button class="s" data-a="clrchat">Sohbeti temizle</button><label>Süre <select data-a="lim" style="width:auto;padding:7px">${[15,25,40,60].map(x=>`<option value="${x}" ${x==lim?'selected':''}>${x} sn</option>`).join('')}</select></label><button class="d" data-a="delroom">Odayı sil</button></div></div>
-  <div class="box"><b>Oyuncular</b>${ps.map(([id,p],i)=>`<div class="row" style="margin-top:6px"><i class="dot" style="background:${p.col}"></i><span>${p.on?'🟢':'⚪'} ${esc(p.n)} ${vs[id]?'✔':''} ⭐${p.pts||0}</span><button class="s" data-a="mv" data-i="${i}" data-dir="-1">◀</button><button class="s" data-a="mv" data-i="${i}" data-dir="1">▶</button><button class="s" data-a="ren" data-i="${i}">✏️</button><button class="s" data-a="col" data-i="${i}">🎨</button><button class="d" data-a="kick" data-id="${id}">At</button></div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="s" data-a="shuf">🔀 Yerleri karıştır</button><button class="s" data-a="mute">${d.mute?'🔓 Sohbeti aç':'🔒 Sohbeti kapat'}</button><button class="s" data-a="clrchat">Sohbeti temizle</button><button class="s" data-a="anon">${d.anon?'👁 Oyları göster':'🕶 Gizli oy'}</button><select data-a="theme" style="width:auto;padding:7px">${[['green','Yeşil'],['red','Kırmızı'],['blue','Mavi'],['purple','Mor'],['night','Gece']].map(x=>`<option value="${x[0]}" ${x[0]==(d.theme||'green')?'selected':''}>${x[1]}</option>`).join('')}</select><label>Süre <select data-a="lim" style="width:auto;padding:7px">${[15,25,40,60].map(x=>`<option value="${x}" ${x==lim?'selected':''}>${x} sn</option>`).join('')}</select></label><button class="d" data-a="delroom">Odayı sil</button></div></div>
+  <div class="box"><b>Oyuncular</b>${ps.map(([id,p],i)=>`<div class="row ${V.sp[id]?'sp':''}" data-pid="${id}" style="margin-top:6px"><i class="dot" style="background:${p.col}"></i><span>${p.on?'🟢':'⚪'}${vo[id]?'🎙':''} ${esc(p.n)} ${vs[id]?'✔':''} ⭐${p.pts||0}</span><button class="s" data-a="mv" data-i="${i}" data-dir="-1">◀</button><button class="s" data-a="mv" data-i="${i}" data-dir="1">▶</button><button class="s" data-a="ren" data-i="${i}">✏️</button><button class="s" data-a="col" data-i="${i}">🎨</button>${vo[id]?`<button class="s" data-a="fm" data-id="${id}">${vo[id].mm?'🔈 Aç':'🔇 Sustur'}</button>`:''}<button class="d" data-a="kick" data-id="${id}">At</button></div>`).join('')}</div>
   <div class="box"><b>Yazılar</b>${qs.map((q,i)=>`<div class="row ${i==d.qi?'cur':''}" style="margin-top:6px"><span style="color:${esc(q.c)};font-size:${Math.min(+q.s||18,26)}px;font-family:${esc(q.f)}">${i+1}. ${esc(q.t)}</span><button data-a="go" data-i="${i}">▶</button><button class="s" data-a="up" data-i="${i}">▲</button><button class="s" data-a="dn" data-i="${i}">▼</button><button class="s" data-a="ed" data-i="${i}">✏️</button><button class="d" data-a="del" data-i="${i}">🗑</button></div>`).join('')}</div>`}
  $('#adet').innerHTML=h}
-$('#adm').onchange=e=>{if(e.target.dataset.a=='lim'&&A.code)R(A.code).update({lim:+e.target.value})};
+$('#adm').onchange=e=>{if(!A.code)return;const a=e.target.dataset.a;if(a=='lim')R(A.code).update({lim:+e.target.value});if(a=='theme')R(A.code).update({theme:e.target.value})};
 function admChatOn(c){A.cref&&A.cref.off();A.cref=db.ref('chats/'+c).limitToLast(60);A.cref.on('value',s=>{const l=$('#alog');l.innerHTML=chHtml(s.val(),m=>m.a);l.scrollTop=1e9})}
 $('#adm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a=='exit')return show('menu');
- if(a=='open'){A.code=b.dataset.c;admChatOn(A.code);return admDraw()}
- if(a=='back'){A.code='';A.cref&&A.cref.off();return admDraw()}
+ if(a=='open'){vLeave();A.code=b.dataset.c;admChatOn(A.code);return admDraw()}
+ if(a=='back'){vLeave();A.code='';A.cref&&A.cref.off();return admDraw()}
  const d=A.rooms[A.code],r=A.code&&R(A.code);if(!d)return;
  const qs=JSON.parse(JSON.stringify(d.qs||[])),ps=P(d);
  if(a=='next')nextQ(r,d);
@@ -270,6 +360,12 @@ $('#adm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=
  if(a=='say')sendC(A.code,$('#ai'),ADM);
  if(a=='ren'){const n=prompt('Yeni ad',ps[i][1].n);if(n&&n.trim())r.child('players/'+ps[i][0]+'/n').set(n.trim().slice(0,14))}
  if(a=='col')r.child('players/'+ps[i][0]+'/col').set(SW[(SW.indexOf(ps[i][1].col)+1)%12]);
+ if(a=='vj'){V.on?vLeave():vJoin(A.code,A.vid,'Yönetici')}
+ if(a=='vm'){V.muted=!V.muted;applyMic()}
+ if(a=='vs'){V.deaf=!V.deaf;allVol()}
+ if(a=='vmall'){const vo=(A.voiceAll||{})[A.code]||{},u={},any=Object.keys(vo).some(k=>k!=A.vid&&!vo[k].mm);Object.keys(vo).forEach(k=>{if(k!=A.vid)u[k+'/mm']=any});db.ref('voice/'+A.code).update(u)}
+ if(a=='fm'){const c=((A.voiceAll||{})[A.code]||{})[b.dataset.id];if(c)db.ref(`voice/${A.code}/${b.dataset.id}/mm`).set(!c.mm)}
+ if(a=='anon')r.update({anon:!d.anon});
  if(a=='go')r.update({qi:i,phase:'vote',t0:TS,votes:null});
  if(a=='up'&&i>0){[qs[i-1],qs[i]]=[qs[i],qs[i-1]];r.update({qs})}
  if(a=='dn'&&i<qs.length-1){[qs[i+1],qs[i]]=[qs[i],qs[i+1]];r.update({qs})}
@@ -278,4 +374,6 @@ $('#adm').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=
  if(a=='addnext'||a=='addend'){const q={t:$('#qt').value.trim(),c:$('#qc').value,s:+$('#qs').value||18,f:$('#qf').value};if(!q.t)return;
   if(A.edit>=0){qs[A.edit]=q;A.edit=-1}else if(a=='addend')qs.push(q);else qs.splice((d.qi||0)+1,0,q);
   r.update({qs});$('#qt').value=''}};
+const rq=new URLSearchParams(location.search).get('r');if(rq){S.mode='join';$('#jc').value=rq.toUpperCase().slice(0,4);show('nick')}
+uiV();uiPeers();
 </script></body></html>
